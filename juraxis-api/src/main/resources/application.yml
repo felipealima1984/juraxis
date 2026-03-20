@@ -3,9 +3,9 @@ spring:
     name: juraxis-api
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/juraxis
-    username: postgres
-    password: postgres
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/juraxis}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -23,9 +23,9 @@ spring:
 
   data:
     redis:
-      host: localhost
+      host: ${SPRING_DATA_REDIS_URL:redis://localhost:6379}
       port: 6379
-      password: juraxis2026
+      password: ${SPRING_DATA_REDIS_PASSWORD:postgres}
       lettuce:
         pool:
           max-active: 8
@@ -74,7 +74,7 @@ minio:
   bucket-name: juraxis-docs
 
 jwt:
-  secret: ${JWT_SECRET:juraxis-dev-secret-key-2026-local}
+  secret: ${JWT_SECRET:MelhorSistemaParaAdvogadosDoMundo2546@}
   expiration: 86400000
 
 logging:
