@@ -1,0 +1,82 @@
+spring:
+  application:
+    name: juraxis-api
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/juraxis
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: juraxis2026
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000
+
+  mail:
+    host: smtp.sendgrid.net
+    port: 587
+    username: apikey
+    password: ${SENDGRID_API_KEY:disabled}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  health:
+    mail:
+      enabled: false
+
+minio:
+  url: http://localhost:9000
+  access-key: juraxis
+  secret-key: juraxis2026
+  bucket-name: juraxis-docs
+
+jwt:
+  secret: ${JWT_SECRET:juraxis-dev-secret-key-2026-local}
+  expiration: 86400000
+
+logging:
+  level:
+    br.com.juraxis: DEBUG
+    org.springframework.security: INFO
+    org.flywaydb: INFO

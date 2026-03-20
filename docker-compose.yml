@@ -1,0 +1,58 @@
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: juraxis-postgres
+    environment:
+      POSTGRES_DB: juraxis
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - juraxis-postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U juraxis"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: juraxis-redis
+    command: redis-server --requirepass juraxis2026
+    ports:
+      - "6379:6379"
+    volumes:
+      - juraxis-redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "juraxis2026", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    container_name: juraxis-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: juraxis
+      MINIO_ROOT_PASSWORD: juraxis2026
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - juraxis-minio-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  juraxis-postgres-data:
+  juraxis-redis-data:
+  juraxis-minio-data:
