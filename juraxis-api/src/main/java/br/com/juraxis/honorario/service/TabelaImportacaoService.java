@@ -73,7 +73,7 @@ public class TabelaImportacaoService {
     public void confirmarImportacao(UUID tenantId, UUID importacaoId,
                                     String seccional, Integer anoVigencia,
                                     List<TabelaItemDTO> itensRevisados) {
-        tabelaRepository.findByTenantIdAndAtivoTrue(tenantId)
+        tabelaRepository.findFirstByTenantIdAndAtivoTrueOrderByAnoVigenciaDesc(tenantId)
             .ifPresent(tabelaAntiga -> {
                 tabelaAntiga.setAtivo(false);
                 tabelaRepository.save(tabelaAntiga);

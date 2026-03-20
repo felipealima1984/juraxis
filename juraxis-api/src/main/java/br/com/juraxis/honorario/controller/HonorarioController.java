@@ -24,6 +24,11 @@ public class HonorarioController {
     private final HonorarioService honorarioService;
     private final TabelaImportacaoService importacaoService;
 
+    @GetMapping("/itens")
+    public ResponseEntity<List<TabelaItemDTO>> listarItens(@RequestParam UUID tenantId) {
+        return ResponseEntity.ok(honorarioService.listarItens(tenantId));
+    }
+
     @PostMapping("/calcular")
     public ResponseEntity<HonorarioResponse> calcular(
             @Valid @RequestBody HonorarioRequest request) {

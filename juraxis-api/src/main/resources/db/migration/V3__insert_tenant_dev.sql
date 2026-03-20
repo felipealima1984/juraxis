@@ -1,0 +1,2 @@
+﻿INSERT INTO tenant (id, nome, email, plano, ativo) VALUES ('00000000-0000-0000-0000-000000000001', 'Escritorio Demo', 'demo@juraxis.com.br', 'GRATUITO', true);
+INSERT INTO usuario (id, tenant_id, nome, email, senha, role, ativo) VALUES ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'Felipe Lima', 'felipe.alima@gmail.com', 'senha-hash', 'ADVOGADO', true);

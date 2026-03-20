@@ -31,9 +31,11 @@ public class TabelaHonorarioImportacao {
     private String nomeArquivo;
 
     @Column(nullable = false, length = 50)
+    @Builder.Default
     private String status = "PENDENTE";
 
     @Column(name = "itens_extraidos", nullable = false)
+    @Builder.Default
     private Integer itensExtraidos = 0;
 
     @Column(name = "erro_mensagem", columnDefinition = "TEXT")

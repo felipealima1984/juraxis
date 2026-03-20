@@ -4,13 +4,17 @@ import br.com.juraxis.honorario.domain.TabelaHonorario;
 import br.com.juraxis.honorario.domain.TabelaHonorarioItem;
 import br.com.juraxis.honorario.dto.HonorarioRequest;
 import br.com.juraxis.honorario.dto.HonorarioResponse;
+import br.com.juraxis.honorario.dto.TabelaItemDTO;
 import br.com.juraxis.honorario.repository.TabelaHonorarioRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -20,9 +24,34 @@ public class HonorarioService {
 
     private final TabelaHonorarioRepository tabelaRepository;
 
-    public HonorarioResponse calcular(HonorarioRequest request) {
+    @Transactional(readOnly = true)
+    public List<TabelaItemDTO> listarItens(UUID tenantId) {
         TabelaHonorario tabela = tabelaRepository
-            .findByTenantIdAndAtivoTrue(request.tenantId())
+            .findFirstByTenantIdAndAtivoTrueOrderByAnoVigenciaDesc(tenantId)
+            .orElseThrow(() -> new IllegalStateException(
+                "Nenhuma tabela cadastrada. Importe o PDF da sua seccional primeiro."
+            ));
+
+        return tabela.getItens().stream()
+            .sorted(Comparator.comparing(TabelaHonorarioItem::getOrdem))
+            .map(i -> new TabelaItemDTO(
+                i.getTipoAcao(),
+                i.getDescricao(),
+                i.getPercentualMinimo(),
+                i.getPercentualMaximo(),
+                i.getValorMinimoFixo(),
+                i.getValorMaximoFixo(),
+                i.getInstancia(),
+                i.getOrdem()
+            ))
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public HonorarioResponse calcular(HonorarioRequest request) {
+
+        TabelaHonorario tabela = tabelaRepository
+            .findFirstByTenantIdAndAtivoTrueOrderByAnoVigenciaDesc(request.tenantId())
             .orElseThrow(() -> new IllegalStateException(
                 "Nenhuma tabela de honorários cadastrada. Importe o PDF da sua seccional primeiro."
             ));
@@ -34,13 +63,14 @@ public class HonorarioService {
                 "Tipo de ação não encontrado na tabela: " + request.tipoAcao()
             ));
 
-        BigDecimal valorMin = calcularValorMinimo(item, request.valorCausa());
-        BigDecimal valorMax = calcularValorMaximo(item, request.valorCausa());
+        BigDecimal valorCausa = request.valorCausa() != null ? request.valorCausa() : BigDecimal.ZERO;
+        BigDecimal valorMin = calcularValorMinimo(item, valorCausa);
+        BigDecimal valorMax = calcularValorMaximo(item, valorCausa);
 
         return new HonorarioResponse(
             item.getTipoAcao(),
             item.getDescricao(),
-            request.valorCausa(),
+            valorCausa,
             valorMin,
             valorMax,
             item.getInstancia(),
