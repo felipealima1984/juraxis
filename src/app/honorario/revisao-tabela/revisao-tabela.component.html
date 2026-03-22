@@ -1,0 +1,110 @@
+<div style="max-width: 900px; margin: 40px auto; padding: 0 16px;">
+
+  <div *ngIf="sucesso"
+    style="position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+          background: #2e7d32; color: white; padding: 16px 32px;
+          border-radius: 8px; font-size: 15px; font-weight: 500;
+          z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+    Tabela confirmada com sucesso! Redirecionando...
+  </div>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Revisar Itens Extraídos</mat-card-title>
+      <mat-card-subtitle>
+        {{ itens.length }} itens extraídos do PDF — OAB-{{ seccional }} {{ anoVigencia }}
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content style="margin-top: 16px; overflow-x: auto;">
+
+      <div *ngIf="itens.length === 0"
+        style="text-align: center; padding: 40px; color: #999;">
+        Nenhum item foi extraído. O PDF pode não ter texto selecionável.
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
+        <button mat-stroked-button color="primary" (click)="adicionarItem()">
+          <mat-icon>add</mat-icon>
+          Adicionar item
+        </button>
+      </div>
+
+      <table mat-table [dataSource]="itens" *ngIf="itens.length > 0" style="width: 100%;">
+
+        <ng-container matColumnDef="tipoAcao">
+          <th mat-header-cell *matHeaderCellDef>Tipo de Ação</th>
+          <td mat-cell *matCellDef="let item">
+            <input matInput [(ngModel)]="item.tipoAcao" style="width: 200px;"
+              placeholder="Digite o tipo de ação"/>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="percentualMinimo">
+          <th mat-header-cell *matHeaderCellDef>% Mínimo</th>
+          <td mat-cell *matCellDef="let item">
+            <input matInput type="number" [(ngModel)]="item.percentualMinimo"
+              style="width: 70px;" min="0" max="100"/>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="percentualMaximo">
+          <th mat-header-cell *matHeaderCellDef>% Máximo</th>
+          <td mat-cell *matCellDef="let item">
+            <input matInput type="number" [(ngModel)]="item.percentualMaximo"
+              style="width: 70px;" min="0" max="100"/>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="valorMinimoFixo">
+          <th mat-header-cell *matHeaderCellDef>Valor Mínimo (R$)</th>
+          <td mat-cell *matCellDef="let item">
+            <input matInput
+              type="text"
+              [value]="formatarMoeda(item.valorMinimoFixo)"
+              (blur)="item.valorMinimoFixo = parseMoeda($any($event.target).value)"
+              (focus)="$any($event.target).value = item.valorMinimoFixo || ''"
+              style="width: 130px;"
+              placeholder="R$ 0,00"/>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="instancia">
+          <th mat-header-cell *matHeaderCellDef>Instância</th>
+          <td mat-cell *matCellDef="let item">
+            <input matInput [(ngModel)]="item.instancia"
+              style="width: 80px;" placeholder="TODAS"/>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let item; let i = index">
+            <button mat-icon-button color="warn" (click)="removerItem(i)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+        <tr mat-row *matRowDef="let row; columns: colunas;"></tr>
+      </table>
+
+    </mat-card-content>
+
+    <mat-card-actions style="padding: 16px; display: flex; gap: 8px;">
+      <a mat-stroked-button routerLink="/honorario/upload">Voltar</a>
+      <button
+        mat-raised-button
+        color="primary"
+        [disabled]="itens.length === 0 || carregando"
+        (click)="confirmar()">
+        {{ carregando ? 'Salvando...' : 'Confirmar Tabela' }}
+      </button>
+    </mat-card-actions>
+
+  </mat-card>
+
+  <div *ngIf="erro" style="color: red; margin-top: 16px;">{{ erro }}</div>
+
+</div>

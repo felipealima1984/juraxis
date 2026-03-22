@@ -1,0 +1,64 @@
+<div style="max-width: 600px; margin: 40px auto; padding: 0 16px;">
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Importar Tabela de Honorários</mat-card-title>
+      <mat-card-subtitle>
+        Faça upload do PDF da tabela de honorários da sua seccional OAB
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content style="margin-top: 24px;">
+
+      <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 16px;">
+        <mat-label>Seccional OAB</mat-label>
+        <mat-select [(ngModel)]="seccional">
+          <mat-option *ngFor="let s of seccionais" [value]="s">
+            OAB-{{ s }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 16px;">
+        <mat-label>Ano de vigência</mat-label>
+        <input matInput type="number" [(ngModel)]="anoVigencia" min="2020" max="2030"/>
+      </mat-form-field>
+
+      <div style="margin-bottom: 16px;">
+        <button mat-stroked-button (click)="fileInput.click()" style="width: 100%; height: 80px;">
+          <mat-icon>upload_file</mat-icon>
+          <span style="margin-left: 8px;">
+            {{ arquivoSelecionado ? arquivoSelecionado.name : 'Selecionar PDF da tabela OAB' }}
+          </span>
+        </button>
+        <input #fileInput type="file" accept=".pdf" hidden (change)="onArquivoSelecionado($event)"/>
+      </div>
+
+      <div *ngIf="erro" style="color: red; margin-bottom: 16px; font-size: 14px;">
+        {{ erro }}
+      </div>
+
+    </mat-card-content>
+
+    <mat-card-actions style="padding: 16px;">
+      <button
+        mat-raised-button
+        color="primary"
+        style="width: 100%;"
+        [disabled]="!arquivoSelecionado || carregando"
+        (click)="importar()">
+        <mat-spinner *ngIf="carregando" diameter="20"
+          style="display: inline-block; margin-right: 8px;"></mat-spinner>
+        {{ carregando ? 'Processando PDF...' : 'Importar Tabela' }}
+      </button>
+    </mat-card-actions>
+
+  </mat-card>
+
+  <div style="text-align: center; margin-top: 16px;">
+  <button mat-button color="primary" (click)="irParaCalculadora()">
+    Já tenho tabela cadastrada - Ir para calculadora
+  </button>
+</div>
+
+</div>
